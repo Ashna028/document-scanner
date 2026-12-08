@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DocScan — Turn Photos into Clean Scans</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-2: #273449;
+    --ink: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(1200px 600px at 80% -10%, #1e3a5f 0%, transparent 60%),
+                radial-gradient(900px 500px at -10% 110%, #312e81 0%, transparent 55%),
+                var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 40px 20px 60px; }
+  header { text-align: center; margin-bottom: 34px; }
+  .logo {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--accent);
+  }
+  .logo span { font-size: 26px; }
+  h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.12; margin: 14px 0 12px; }
+  h1 em { font-style: normal; background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: var(--muted); font-size: 17px; max-width: 620px; margin: 0 auto; line-height: 1.6; }
+  .steps { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+  .step {
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09);
+    padding: 9px 16px; border-radius: 999px; font-size: 14px; color: var(--muted);
+  }
+  .step b { color: var(--ink); margin-right: 6px; }
+
+  .dropzone {
+    border: 2px dashed #475569; border-radius: var(--radius);
+    background: rgba(255,255,255,.03);
+    padding: 46px 24px; text-align: center; cursor: pointer;
+    transition: border-color .2s, background .2s, transform .2s;
+  }
+  .dropzone:hover, .dropzone.drag { border-color: var(--accent); background: rgba(56,189,248,.07); transform: translateY(-2px); }
+  .dropzone .icon { font-size: 46px; }
+  .dropzone h2 { font-size: 21px; margin: 12px 0 6px; }
+  .dropzone p { color: var(--muted); font-size: 15px; }
+  .dropzone .browse {
+    display: inline-block; margin-top: 18px; padding: 12px 26px; border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    color: #0f172a; font-weight: 700; font-size: 15px;
+  }
+  input[type=file] { display: none; }
+
+  .modes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 20px 0 4px; }
+  .mode {
+    border: 1px solid rgba(255,255,255,.12); background: var(--card);
+    color: var(--ink); padding: 10px 18px; border-radius: 999px; cursor: pointer;
+    font-size: 14px; font-weight: 600; transition: all .2s;
+  }
+  .mode.active { background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #0f172a; border-color: transparent; }
+  .mode small { display: block; font-weight: 400; opacity: .75; font-size: 12px; }
+
+  .result { display: none; margin-top: 30px; }
+  .result.show { display: block; }
+  .status {
+    display: flex; align-items: center; gap: 10px; justify-content: center;
+    margin-bottom: 18px; font-size: 15px;
+  }
+  .status .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(52,211,153,.2); }
+  .status.warn .dot { background: var(--amber); box-shadow: 0 0 0 4px rgba(251,191,36,.2); }
+  .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 720px) { .panels { grid-template-columns: 1fr; } }
+  .panel { background: var(--card); border: 1px solid rgba(255,255,255,.08); border-radius: var(--radius); overflow: hidden; }
+  .panel h3 { padding: 14px 18px; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid rgba(255,255,255,.07); }
+  .panel img { width: 100%; display: block; max-height: 480px; object-fit: contain; background: #0b1220; }
+  .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+  .btn {
+    padding: 13px 26px; border-radius: 999px; font-size: 15px; font-weight: 700;
+    cursor: pointer; border: none; text-decoration: none; display: inline-block;
+  }
+  .btn.primary { background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #0f172a; }
+  .btn.ghost { background: var(--card-2); color: var(--ink); border: 1px solid rgba(255,255,255,.14); }
+  .btn:disabled { opacity: .5; cursor: wait; }
+  .error {
+    display: none; margin-top: 18px; padding: 14px 18px; border-radius: 12px;
+    background: rgba(248,113,113,.12); border: 1px solid rgba(248,113,113,.4); color: #fca5a5; text-align: center;
+  }
+  .error.show { display: block; }
+  .spinner { display: none; text-align: center; margin-top: 26px; color: var(--muted); }
+  .spinner.show { display: block; }
+  .spinner .ring {
+    width: 34px; height: 34px; margin: 0 auto 10px; border-radius: 50%;
+    border: 3px solid rgba(255,255,255,.15); border-top-color: var(--accent);
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 44px; line-height: 1.7; }
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 34px; }
+  @media (max-width: 720px) { .features { grid-template-columns: 1fr; } }
+  .feature { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); border-radius: var(--radius); padding: 20px; }
+  .feature .ic { font-size: 24px; }
+  .feature h3 { font-size: 16px; margin: 10px 0 6px; }
+  .feature p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><span>&#128196;</span> DocScan</div>
+    <h1>Turn a photo into a <em>clean scan</em></h1>
+    <p class="sub">Snap a picture of any document, receipt or page. DocScan finds the edges, straightens the perspective and polishes the result — right in your browser.</p>
+    <div class="steps">
+      <div class="step"><b>1</b> Upload a photo</div>
+      <div class="step"><b>2</b> Pick a style</div>
+      <div class="step"><b>3</b> Download your scan</div>
+    </div>
+  </header>
+
+  <div class="dropzone" id="dropzone">
+    <div class="icon">&#128247;</div>
+    <h2>Drop your document photo here</h2>
+    <p>or click to choose a file — PNG, JPG, JPEG, WEBP or BMP, up to 16 MB</p>
+    <span class="browse">Choose a photo</span>
+    <input type="file" id="fileInput" accept="image/*">
+  </div>
+
+  <div class="modes" id="modes">
+    <button class="mode active" data-mode="color">Color<small>Natural look, boosted contrast</small></button>
+    <button class="mode" data-mode="gray">Grayscale<small>Clean grey scan</small></button>
+    <button class="mode" data-mode="blackwhite">Black &amp; White<small>Crisp text, tiny file</small></button>
+  </div>
+
+  <div class="spinner" id="spinner"><div class="ring"></div>Scanning your document…</div>
+  <div class="error" id="error"></div>
+
+  <div class="result" id="result">
+    <div class="status" id="status"><span class="dot"></span><span id="statusText"></span></div>
+    <div class="panels">
+      <div class="panel"><h3>Original photo</h3><img id="originalImg" alt="Original photo"></div>
+      <div class="panel"><h3>Scanned result</h3><img id="scannedImg" alt="Scanned result"></div>
+    </div>
+    <div class="actions">
+      <a class="btn primary" id="downloadJpg" download="scanned.jpg">Download JPG</a>
+      <button class="btn ghost" id="downloadPdf">Download as PDF</button>
+      <button class="btn ghost" id="scanAnother">Scan another</button>
+    </div>
+  </div>
+
+  <div class="features">
+    <div class="feature"><div class="ic">&#128269;</div><h3>Auto edge detection</h3><p>OpenCV finds the four corners of your page, even when the photo is taken at an angle.</p></div>
+    <div class="feature"><div class="ic">&#128444;</div><h3>Perspective correction</h3><p>The page is warped back into a flat rectangle, so it reads like a real scanner did it.</p></div>
+    <div class="feature"><div class="ic">&#9889;</div><h3>Instant cleanup</h3><p>Contrast is boosted and shadows are softened. Pick color, grayscale or a crisp black-and-white finish.</p></div>
+  </div>
+
+  <footer>Your photos never leave this page unless you download the result.<br>Built with Python, Flask and OpenCV.</footer>
+</div>
+
+<script>
+  const dropzone = document.getElementById("dropzone");
+  const fileInput = document.getElementById("fileInput");
+  const modes = document.getElementById("modes");
+  const spinner = document.getElementById("spinner");
+  const errorBox = document.getElementById("error");
+  const result = document.getElementById("result");
+  const statusBox = document.getElementById("status");
+  const statusText = document.getElementById("statusText");
+  const originalImg = document.getElementById("originalImg");
+  const scannedImg = document.getElementById("scannedImg");
+  const downloadJpg = document.getElementById("downloadJpg");
+  const downloadPdf = document.getElementById("downloadPdf");
+  const scanAnother = document.getElementById("scanAnother");
+
+  let mode = "color";
+  let currentFile = null;
+  let scannedBlobUrl = null;
+
+  modes.addEventListener("click", (e) => {
+    const btn = e.target.closest(".mode");
+    if (!btn) return;
+    document.querySelectorAll(".mode").forEach(m => m.classList.remove("active"));
+    btn.classList.add("active");
+    mode = btn.dataset.mode;
+    if (currentFile) runScan(currentFile);
+  });
+
+  dropzone.addEventListener("click", () => fileInput.click());
+  ["dragover", "dragenter"].forEach(ev => dropzone.addEventListener(ev, (e) => {
+    e.preventDefault(); dropzone.classList.add("drag");
+  }));
+  ["dragleave", "drop"].forEach(ev => dropzone.addEventListener(ev, (e) => {
+    e.preventDefault(); dropzone.classList.remove("drag");
+  }));
+  dropzone.addEventListener("drop", (e) => {
+    const file = e.dataTransfer.files[0];
+    if (file) handleFile(file);
+  });
+  fileInput.addEventListener("change", () => {
+    if (fileInput.files[0]) handleFile(fileInput.files[0]);
+  });
+
+  function showError(msg) {
+    errorBox.textContent = msg;
+    errorBox.classList.add("show");
+  }
+
+  function handleFile(file) {
+    if (!file.type.startsWith("image/")) { showError("Please choose an image file."); return; }
+    currentFile = file;
+    originalImg.src = URL.createObjectURL(file);
+    runScan(file);
+  }
+
+  async function runScan(file) {
+    errorBox.classList.remove("show");
+    result.classList.remove("show");
+    spinner.classList.add("show");
+    const form = new FormData();
+    form.append("file", file);
+    form.append("mode", mode);
+    try {
+      const res = await fetch("/scan", { method: "POST", body: form });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Something went wrong while scanning.");
+      }
+      const blob = await res.blob();
+      if (scannedBlobUrl) URL.revokeObjectURL(scannedBlobUrl);
+      scannedBlobUrl = URL.createObjectURL(blob);
+      scannedImg.src = scannedBlobUrl;
+      downloadJpg.href = scannedBlobUrl;
+      const found = res.headers.get("X-Document-Found") === "yes";
+      const size = res.headers.get("X-Scanned-Size") || "";
+      statusBox.classList.toggle("warn", !found);
+      statusText.textContent = found
+        ? `Document detected and straightened · scanned size ${size}`
+        : `No clear page edges found — the whole photo was enhanced instead · size ${size}`;
+      result.classList.add("show");
+      result.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (err) {
+      showError(err.message);
+    } finally {
+      spinner.classList.remove("show");
+    }
+  }
+
+  downloadPdf.addEventListener("click", async () => {
+    if (!currentFile) return;
+    downloadPdf.disabled = true;
+    downloadPdf.textContent = "Preparing PDF…";
+    const form = new FormData();
+    form.append("file", currentFile);
+    form.append("mode", mode);
+    try {
+      const res = await fetch("/scan-pdf", { method: "POST", body: form });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Could not build the PDF.");
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "scanned.pdf"; a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      showError(err.message);
+    } finally {
+      downloadPdf.disabled = false;
+      downloadPdf.textContent = "Download as PDF";
+    }
+  });
+
+  scanAnother.addEventListener("click", () => {
+    result.classList.remove("show");
+    fileInput.value = "";
+    currentFile = null;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+</script>
+</body>
+</html>
