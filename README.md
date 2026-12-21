@@ -6,14 +6,16 @@ DocScan is a small web app that turns a photo of a document into a proper scan. 
 
 - Finds the four corners of your document with OpenCV edge detection
 - Fixes the perspective so a tilted photo becomes a flat rectangle
-- Offers three finishes: Color, Grayscale or crisp Black and White
+- Offers three finishes below the scanned result: Color, Grayscale or crisp Black and White. Change the style any time to match your requirement
+- Validates every detected page outline. Inner boxes or slide decorations are rejected, so the full image always shows instead of a cropped strip
+- Light clean colourful interface with a matching favicon. It works well on desktop plus mobile
 - Lets you download the scan as a JPG or as a one-page PDF
 - Shows the original photo next to the scanned result so you can compare them
 
 ## How it works
 
 1. The photo goes through Gaussian blur and Canny edge detection
-2. The biggest four-sided contour is treated as the page
+2. Four-sided contours are validated for page coverage, side lengths, corner angles plus aspect ratio. The largest valid page shape wins
 3. A perspective transform warps that contour into a flat rectangle
 4. The result is enhanced with histogram equalization or adaptive thresholding
 
@@ -43,6 +45,8 @@ Open http://127.0.0.1:5000 in your browser. Upload a photo and download your sca
 app.py                  Flask app with the scan and PDF routes
 scanner.py              Edge detection, perspective fix and enhancement
 templates/index.html    The full single-page interface
+static/favicon.svg      Matching DocScan favicon
+tests/test_scanner.py   Detection regression tests
 requirements.txt        Python dependencies
 ```
 
