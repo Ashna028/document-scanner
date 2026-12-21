@@ -11,6 +11,7 @@ DocScan is a small web app that turns a photo of a document into a proper scan. 
 - Light clean colourful interface with a matching favicon. It works well on desktop plus mobile
 - Lets you download the scan as a JPG or as a one-page PDF
 - Shows the original photo next to the scanned result so you can compare them
+- Saves every scan in the three-dot menu at the top, with thumbnails plus view, download and delete options stored in the browser
 
 ## How it works
 
