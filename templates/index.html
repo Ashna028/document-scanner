@@ -124,6 +124,64 @@
   .feature p{color:var(--muted);font-size:14.5px;line-height:1.65}
   footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:42px;line-height:1.7}
 
+
+  .saved-toggle{position:fixed;top:18px;left:18px;z-index:60;width:48px;height:48px;border-radius:50%;
+    border:1.5px solid var(--line);background:#fff;color:var(--ink);font-size:26px;line-height:1;
+    font-weight:900;cursor:pointer;box-shadow:var(--shadow);display:grid;place-items:center;transition:transform .18s}
+  .saved-toggle:hover{transform:translateY(-2px)}
+  .saved-toggle .count{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;padding:0 5px;
+    border-radius:999px;display:none;place-items:center;background:linear-gradient(135deg,var(--violet),var(--pink));
+    color:#fff;font-size:11px;font-weight:800;border:2px solid #fff}
+  .saved-toggle .count.show{display:grid}
+  .saved-backdrop{position:fixed;inset:0;z-index:70;background:rgba(10,20,40,.48);backdrop-filter:blur(3px);
+    opacity:0;pointer-events:none;transition:opacity .2s}
+  .saved-backdrop.open{opacity:1;pointer-events:auto}
+  .saved-panel{position:fixed;top:0;left:0;z-index:80;width:min(430px,94vw);height:100dvh;background:#fff;
+    box-shadow:24px 0 60px rgba(18,35,63,.25);transform:translateX(-105%);transition:transform .25s ease;
+    display:flex;flex-direction:column}
+  .saved-panel.open{transform:translateX(0)}
+  .saved-head{padding:22px 22px 16px;color:#fff;background:linear-gradient(120deg,var(--teal),var(--sky),var(--violet),var(--pink))}
+  .saved-head-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+  .saved-head h2{font-size:24px;line-height:1.15}
+  .saved-head p{font-size:13.5px;opacity:.92;margin-top:5px;line-height:1.45}
+  .saved-close{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.55);
+    background:rgba(255,255,255,.18);color:#fff;font-size:22px;cursor:pointer}
+  .saved-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;
+    border-bottom:1px solid var(--line);font-size:13.5px;color:var(--muted);font-weight:700}
+  .clear-saved{border:none;background:#fff1f2;color:#be123c;padding:8px 13px;border-radius:999px;
+    font-weight:800;cursor:pointer}
+  .clear-saved:disabled{opacity:.45;cursor:default}
+  .saved-list{overflow-y:auto;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}
+  .saved-empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:44px 18px;line-height:1.65}
+  .saved-empty .big{font-size:42px;display:block;margin-bottom:10px}
+  .saved-card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#f8fbff;
+    box-shadow:0 8px 20px rgba(18,35,63,.07)}
+  .saved-card img{width:100%;height:128px;object-fit:cover;display:block;background:#e8eef7;cursor:pointer}
+  .saved-meta{padding:11px 12px 7px}
+  .saved-name{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .saved-date{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+  .saved-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:8px}
+  .saved-actions button,.saved-actions a{border:none;border-radius:9px;padding:8px 4px;text-align:center;
+    font-size:12px;font-weight:800;cursor:pointer;text-decoration:none}
+  .saved-view{background:#e0f2fe;color:#0369a1}
+  .saved-download{background:linear-gradient(90deg,var(--teal),var(--sky));color:#fff}
+  .saved-delete{background:#fff1f2;color:#be123c}
+  .scan-lightbox{position:fixed;inset:0;z-index:90;background:rgba(5,12,26,.9);display:none;
+    place-items:center;padding:24px}
+  .scan-lightbox.open{display:grid}
+  .scan-lightbox img{max-width:min(1100px,96vw);max-height:88dvh;object-fit:contain;border-radius:14px;
+    box-shadow:0 24px 70px rgba(0,0,0,.5);background:#fff}
+  .lightbox-close{position:fixed;top:18px;right:18px;width:44px;height:44px;border-radius:50%;border:none;
+    background:#fff;color:#12233f;font-size:24px;cursor:pointer}
+  @media(max-width:560px){.saved-toggle{top:12px;left:12px;width:44px;height:44px}
+    .saved-list{grid-template-columns:1fr 1fr;padding:12px;gap:10px}.saved-card img{height:108px}}
+  html[data-theme="dark"] .saved-toggle,
+  html[data-theme="dark"] .saved-panel{background:#16233c}
+  html[data-theme="dark"] .saved-card{background:#101d33}
+  html[data-theme="dark"] .saved-view{background:#12324d;color:#7dd3fc}
+  html[data-theme="dark"] .clear-saved,
+  html[data-theme="dark"] .saved-delete{background:#3b1220;color:#fda4af}
+
   .theme-toggle{position:fixed;top:18px;right:18px;z-index:50;display:inline-flex;align-items:center;gap:8px;
     padding:11px 18px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);
     font-size:14px;font-weight:700;cursor:pointer;box-shadow:var(--shadow);transition:transform .18s}
@@ -155,6 +213,23 @@
 </style>
 </head>
 <body>
+
+<button class="saved-toggle" id="savedToggle" type="button" aria-label="Open saved scans" aria-haspopup="dialog" aria-expanded="false" title="Saved scans">&#8942;<span class="count" id="savedCount">0</span></button>
+<div class="saved-backdrop" id="savedBackdrop"></div>
+<aside class="saved-panel" id="savedPanel" role="dialog" aria-modal="true" aria-labelledby="savedTitle" aria-hidden="true">
+  <div class="saved-head">
+    <div class="saved-head-row">
+      <div><h2 id="savedTitle">Saved scans</h2><p>Every scan is saved here on this device. View, download or delete it any time.</p></div>
+      <button class="saved-close" id="savedClose" type="button" aria-label="Close saved scans">&times;</button>
+    </div>
+  </div>
+  <div class="saved-tools"><span id="savedSummary">No scans saved yet</span><button class="clear-saved" id="clearSaved" type="button">Clear all</button></div>
+  <div class="saved-list" id="savedList"></div>
+</aside>
+<div class="scan-lightbox" id="scanLightbox" role="dialog" aria-modal="true" aria-label="Saved scan preview">
+  <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close preview">&times;</button>
+  <img id="lightboxImg" alt="Saved scan preview">
+</div>
 <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch colour theme"></button>
 <div class="wrap">
   <header>
@@ -229,6 +304,151 @@
     paintThemeButton();
   });
   paintThemeButton();
+
+
+  const savedToggle = document.getElementById("savedToggle");
+  const savedCount = document.getElementById("savedCount");
+  const savedBackdrop = document.getElementById("savedBackdrop");
+  const savedPanel = document.getElementById("savedPanel");
+  const savedClose = document.getElementById("savedClose");
+  const savedList = document.getElementById("savedList");
+  const savedSummary = document.getElementById("savedSummary");
+  const clearSaved = document.getElementById("clearSaved");
+  const scanLightbox = document.getElementById("scanLightbox");
+  const lightboxImg = document.getElementById("lightboxImg");
+  const lightboxClose = document.getElementById("lightboxClose");
+  const SAVED_KEY = "docscan-saved-scans";
+  const MAX_SAVED_SCANS = 24;
+
+  function loadSavedScans() {
+    try {
+      const items = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
+      return Array.isArray(items) ? items.filter(item => item && item.image) : [];
+    } catch(e) { return []; }
+  }
+  function storeSavedScans(items) {
+    let trimmed = items.slice(0, MAX_SAVED_SCANS);
+    while (trimmed.length) {
+      try { localStorage.setItem(SAVED_KEY, JSON.stringify(trimmed)); return trimmed; }
+      catch(e) { trimmed = trimmed.slice(0, -1); }
+    }
+    try { localStorage.removeItem(SAVED_KEY); } catch(e) {}
+    return [];
+  }
+  function modeLabel(value) {
+    return value === "gray" ? "Grayscale" : value === "blackwhite" ? "Black & White" : "Color";
+  }
+  function renderSavedScans() {
+    const items = loadSavedScans();
+    savedCount.textContent = items.length;
+    savedCount.classList.toggle("show", items.length > 0);
+    savedSummary.textContent = items.length === 1 ? "1 scan saved" : items.length + " scans saved";
+    clearSaved.disabled = items.length === 0;
+    savedList.innerHTML = "";
+    if (!items.length) {
+      const empty = document.createElement("div");
+      empty.className = "saved-empty";
+      empty.innerHTML = '<span class="big">&#128196;</span><strong>No saved scans yet</strong><br>Scan a document and it will appear here automatically.';
+      savedList.appendChild(empty);
+      return;
+    }
+    items.forEach(item => {
+      const card = document.createElement("article");
+      card.className = "saved-card";
+      const img = document.createElement("img");
+      img.src = item.image; img.alt = "Saved scan thumbnail"; img.loading = "lazy";
+      img.addEventListener("click", () => openLightbox(item));
+      const meta = document.createElement("div"); meta.className = "saved-meta";
+      const name = document.createElement("div"); name.className = "saved-name"; name.textContent = item.name || "Scanned document";
+      name.title = name.textContent;
+      const date = document.createElement("div"); date.className = "saved-date";
+      date.textContent = modeLabel(item.mode) + " · " + new Date(item.createdAt).toLocaleString([], {dateStyle:"medium", timeStyle:"short"});
+      meta.append(name, date);
+      const actions = document.createElement("div"); actions.className = "saved-actions";
+      const view = document.createElement("button"); view.className = "saved-view"; view.textContent = "View";
+      view.addEventListener("click", () => openLightbox(item));
+      const download = document.createElement("a"); download.className = "saved-download"; download.textContent = "Download";
+      download.href = item.image; download.download = item.downloadName || "docscan-saved.jpg";
+      const del = document.createElement("button"); del.className = "saved-delete"; del.textContent = "Delete";
+      del.addEventListener("click", () => {
+        storeSavedScans(loadSavedScans().filter(scan => scan.id !== item.id));
+        renderSavedScans();
+      });
+      actions.append(view, download, del);
+      card.append(img, meta, actions);
+      savedList.appendChild(card);
+    });
+  }
+  function openSavedPanel() {
+    renderSavedScans();
+    savedPanel.classList.add("open"); savedBackdrop.classList.add("open");
+    savedPanel.setAttribute("aria-hidden", "false"); savedToggle.setAttribute("aria-expanded", "true");
+    savedClose.focus();
+  }
+  function closeSavedPanel() {
+    savedPanel.classList.remove("open"); savedBackdrop.classList.remove("open");
+    savedPanel.setAttribute("aria-hidden", "true"); savedToggle.setAttribute("aria-expanded", "false");
+  }
+  function openLightbox(item) {
+    lightboxImg.src = item.image;
+    scanLightbox.classList.add("open");
+    lightboxClose.focus();
+  }
+  function closeLightbox() {
+    scanLightbox.classList.remove("open");
+    lightboxImg.removeAttribute("src");
+  }
+  savedToggle.addEventListener("click", openSavedPanel);
+  savedClose.addEventListener("click", closeSavedPanel);
+  savedBackdrop.addEventListener("click", closeSavedPanel);
+  lightboxClose.addEventListener("click", closeLightbox);
+  scanLightbox.addEventListener("click", (e) => { if (e.target === scanLightbox) closeLightbox(); });
+  clearSaved.addEventListener("click", () => {
+    if (!loadSavedScans().length) return;
+    if (window.confirm("Delete all saved scans from this device?")) {
+      storeSavedScans([]); renderSavedScans();
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (scanLightbox.classList.contains("open")) closeLightbox();
+    else closeSavedPanel();
+  });
+
+  function blobToSavedImage(blob) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(blob);
+      const image = new Image();
+      image.onload = () => {
+        const scale = Math.min(1, 1100 / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL("image/jpeg", 0.82));
+      };
+      image.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Could not save scan preview.")); };
+      image.src = url;
+    });
+  }
+  async function saveScan(blob, file, scanMode) {
+    try {
+      const image = await blobToSavedImage(blob);
+      const base = (file.name || "document").replace(/\.[^.]+$/, "").replace(/[^a-z0-9-_]+/gi, "-") || "document";
+      const item = {
+        id: Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+        name: file.name || "Scanned document",
+        downloadName: "docscan-" + base + "-" + scanMode + ".jpg",
+        mode: scanMode,
+        createdAt: new Date().toISOString(),
+        image
+      };
+      storeSavedScans([item, ...loadSavedScans()]);
+      renderSavedScans();
+    } catch(e) { /* Scanning still succeeds if browser storage is unavailable. */ }
+  }
+  renderSavedScans();
 
   const dropzone = document.getElementById("dropzone");
   const fileInput = document.getElementById("fileInput");
@@ -308,6 +528,7 @@
         ? `Document detected and straightened · scanned size ${size}`
         : `Full image kept and enhanced · size ${size}`;
       result.classList.add("show");
+      saveScan(blob, file, mode);
       if (scroll) result.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (err) {
       showError(err.message);
